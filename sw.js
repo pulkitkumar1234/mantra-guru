@@ -1,8 +1,8 @@
 // Saves the whole app on the device so it works without internet.
 // Change VERSION with every update, so installed copies fetch the new files.
-const VERSION = 'mantra-guru-1';
+const VERSION = 'mantra-guru-2';
 const FILES = [
-  './', 'manifest.webmanifest', 'audio/guru.mp3',
+  './', 'manifest.webmanifest', 'audio/guru.mp3', 'audio/tanpura.mp3', 'audio/flute.mp3', 'audio/rhythm.mp3',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'fonts/mukta-devanagari-400-normal.woff2', 'fonts/mukta-devanagari-600-normal.woff2', 'fonts/mukta-devanagari-700-normal.woff2',
   'fonts/mukta-latin-400-normal.woff2', 'fonts/mukta-latin-600-normal.woff2', 'fonts/mukta-latin-700-normal.woff2',

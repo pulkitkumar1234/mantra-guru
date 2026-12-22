@@ -58,6 +58,7 @@ header select{flex:1;max-width:420px;margin-left:auto;text-overflow:ellipsis}
 #count{line-height:1.3}
 #nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#nav button{min-height:54px;padding:4px}
 .ck{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}#navon{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--hot);margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
 #side{display:grid;gap:14px;align-content:center}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--field);border-radius:14px;padding:4px}
 .seg button{background:none;padding:4px;border-radius:10px}
@@ -111,6 +112,8 @@ a{color:inherit}
 <div id="nav" hidden><button id="back">‹ Back</button><button id="again">Hear again</button><button id="next">Next ›</button></div>
 <label class="ck" for="navon"><input type="checkbox" id="navon"><span>Back / Next controls</span></label>
 <label for="rate"><span class="sp"><span>Voice speed</span><span id="rateo"></span></span><input id="rate" type="range" min="0.5" max="1.2" step="0.05"></label>
+<div class="two"><label for="mus">Background music<select id="mus"><option value="off">Off</option><option value="tan">Tanpura</option><option value="flute">Tanpura and flute</option><option value="kirtan">Soft kirtan</option></select></label>
+<label for="mvol">Music volume<input id="mvol" type="range" min="0.1" max="1" step="0.05"></label></div>
 <p id="left"></p><p id="warn" class="msg" role="status"></p>
 </div>
 </main>
@@ -198,7 +201,7 @@ const weight=s=>1+[...s].filter(c=>C[c]||V[c]||'ाीूेैोौ'.includes(
 
 /* ---- state ---- */
 const KEY='mantra-guru-1';
-let S={mine:[],over:{},days:{},cur:'mm',mode:'learn',rate:.8,gap:'1',nav:false,bell:'1',ts:0};
+let S={mine:[],over:{},days:{},cur:'mm',mode:'learn',rate:.8,gap:'1',nav:false,mus:'flute',mvol:.5,bell:'1',ts:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 if(!S.v2){S.v2=1;S.cur='un'}if(!S.v3){S.v3=1;S.gap='1';delete S.reps} /* open once on the family's own mantra */
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -236,8 +239,8 @@ function track(words,frac){const line=words.map(w=>w.d).join(' '),cut=CUTS[line]
 const estimate=words=>words.reduce((a,w)=>a+(find(w.d)?.dur||weight(w.d)*.16),0);
 /* resolves with seconds spoken; onfrac(0..1) follows the voice */
 function say(text,secs,onfrac){return new Promise(res=>{const t0=performance.now();let raf,done=false;
- const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);cancel=null;res((performance.now()-t0)/1000)};
- const c=find(text);
+ const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);cancel=null;duck(false);res((performance.now()-t0)/1000)};
+ const c=find(text);duck(true);
  if(c){c.url??=URL.createObjectURL(c.blob);au.src=c.url;au.playbackRate=au.defaultPlaybackRate=S.rate;au.onended=end;
   au.onerror=()=>{warn('This voice did not play.');end()};const f=()=>{onfrac(Math.min(1,au.currentTime/c.dur));raf=requestAnimationFrame(f)};f();
   cancel=()=>{au.pause();end()};au.play().catch(e=>{if(e.name!=='AbortError')warn('Press Start once more to play the voice.');end()});return}
@@ -247,18 +250,36 @@ function say(text,secs,onfrac){return new Promise(res=>{const t0=performance.now
  else{warn('No Hindi voice on this device. Add a recording from “Change voice”.');f();const g=setTimeout(end,d);cancel=()=>{clearTimeout(g);end()}}
 })}
 const wait=ms=>new Promise(r=>{const t=setTimeout(()=>{cancel=null;r()},ms);cancel=()=>{clearTimeout(t);cancel=null;r()}});
+/* ---- background music: loops from tools/make_music.py, kept well under the voice ---- */
+const MIX={off:[],tan:['tanpura'],flute:['tanpura','flute'],kirtan:['tanpura','flute','rhythm']},LOOP=48,PAD=.25;
+const bufs={},lay={};let bus=null,m0=0,musOn=false,ducked=false,musT=0;
+const level=()=>musOn?.8*S.mvol**1.7*(ducked?.7:1):0;
+const setLevel=(s=.4)=>bus?.gain.setTargetAtTime(level(),ctx().currentTime,s);
+const session=t=>{try{navigator.audioSession.type=t}catch{}}; /* iPhone: play even when the ring switch is on silent */
+const loop=n=>bufs[n]??=fetch('audio/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(decode).catch(e=>{delete bufs[n];throw e});
+async function music(on,fade=.5){clearTimeout(musT);musOn=on&&S.mus!=='off';
+ if(!musOn){setLevel(fade);musT=setTimeout(()=>{for(const n in lay){lay[n].stop();delete lay[n]}},fade*6000);return}
+ const c=ctx(),want=MIX[S.mus];if(!bus){bus=c.createGain();bus.gain.value=0;bus.connect(c.destination)}
+ for(const n in lay)if(!want.includes(n)){lay[n].stop();delete lay[n]}
+ try{const B=await Promise.all(want.map(loop));if(!musOn||MIX[S.mus]!==want)return;
+  if(!Object.keys(lay).length)m0=c.currentTime;
+  want.forEach((n,i)=>{if(lay[n])return;const s=lay[n]=c.createBufferSource();s.buffer=B[i];s.loop=true;s.loopStart=PAD;s.loopEnd=PAD+LOOP;s.connect(bus);s.start(0,PAD+(c.currentTime-m0)%LOOP)});setLevel(1)}
+ catch{warn('The background music did not load. The mantra works without it.')}}
+const duck=d=>{ducked=d;if(musOn)setLevel(.15)};
+/* silent mode has no stop button: the music fades when the taps stop */
+function tap(){add(1);session('playback');try{ctx().resume()}catch{}music(true);musT=setTimeout(()=>music(false,2),90000)}
 function tone(f,vol,len){if(S.bell==='0')return;try{const c=ctx(),n=c.currentTime;[1,2.76,5.4].forEach((k,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(vol/(i*2+1),n);g.gain.exponentialRampToValueAtTime(.0001,n+len/(i+1));o.connect(g).connect(c.destination);o.start();o.stop(n+len)})}catch{}}
 
 /* ---- practice loop ---- */
 const MODES={learn:['Word','The guru says one word, then waits just as long for you to say it. Then the next word.'],line:['Line','The guru says one line, then waits just as long for you to say it. Then the next line.'],jap:['Together','The guru chants slowly without stopping. Chant along.'],self:['Silent','Chant on your own. Tap the mala each time you finish the mantra.']};
 let lock=null,roundT=0;
-function stop(){tok++;running=false;cancel?.();cancel=null;wi=-1;phase('Paused');$('play').textContent='Continue';try{lock?.release()}catch{}lock=null;drawLine()}
+function stop(){tok++;running=false;cancel?.();cancel=null;wi=-1;music(false);phase('Paused');$('play').textContent='Continue';try{lock?.release()}catch{}lock=null;drawLine()}
 /* every word or line comes exactly once per round, in order; the count goes up only after the last one */
 const units=()=>mantra.lines.flatMap((l,i)=>S.mode==='learn'?l.words.map((w,k)=>({l:i,k,words:[w]})):[{l:i,k:0,words:l.words}]);
 let act='',hold=false;
 function still(u){li=u.l;wi=-1;drawLine();if(S.mode==='learn'){$('words').children[u.k].className='y';$('mean').textContent=u.words[0].m||''}}
-async function start(){if(S.mode==='self'){add(1);return}
- const me=++tok,ok=()=>me===tok,U=units();running=true;act='';warn('');try{ctx().resume()}catch{}$('play').textContent='Pause';
+async function start(){if(S.mode==='self'){tap();return}
+ const me=++tok,ok=()=>me===tok,U=units();running=true;act='';warn('');session('playback');try{ctx().resume()}catch{}music(true);$('play').textContent='Pause';
  navigator.wakeLock?.request('screen').then(l=>{if(running)lock=l;else l.release()}).catch(()=>{});
  const goal=got()<target()?target():(Math.floor(got()/108)+1)*108;
  let t0=performance.now(),whole=ui===0,mute=hold;
@@ -275,7 +296,7 @@ async function start(){if(S.mode==='self'){add(1);return}
   if(a==='again')continue;
   hold=false;ui++;if(ui<U.length)continue;
   ui=0;if(whole)roundT=(performance.now()-t0)/1000;add(1);
-  if(got()>=goal){running=false;tok++;still(U[0]);phase(goal===target()?'Goal complete':'Mala complete');$('play').textContent='One more mala';try{lock?.release()}catch{}lock=null;return}
+  if(got()>=goal){running=false;tok++;still(U[0]);phase(goal===target()?'Goal complete':'Mala complete');music(false,1.5);$('play').textContent='One more mala';try{lock?.release()}catch{}lock=null;return}
   await wait(700);act='';t0=performance.now();whole=true}}
 function nav(a){if(running){act=a;cancel?.();return}
  const U=units();if(a==='again'){const u=U[ui];once(u.words.map(w=>w.d).join(' '),u.words,u.l,u.k);return}
@@ -306,17 +327,22 @@ function choose(id){const A=all();mantra=A.find(m=>m.id===id)||A[0];S.cur=mantra
  $('full').innerHTML=mantra.lines.map((l,i)=>`<div class="ln"><button data-l="${i}" aria-label="Hear line ${i+1}">▶</button><div><div class="ws">${l.words.map((w,k)=>`<button data-l="${i}" data-w="${k}"><b>${esc(w.d)}</b><i>${esc(w.r)}</i><em>${esc(w.m)}</em></button>`).join('')}</div>${l.tip?`<p class="tip">${esc(l.tip)}</p>`:''}</div></div>`).join('');
  const T=[11,21,27,54,108,216,324,540,1080];$('target').innerHTML=T.map(t=>`<option value="${t}">${t} times${t%108?'':' ('+t/108+' mala)'}</option>`).join('');$('target').value=target();
  phase('Ready');$('play').textContent=S.mode==='self'?'Mantra done':'Start';drawLine();drawCount();save()}
-function setMode(m){if(running)stop();S.mode=m;roundT=0;showNav();$('modes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${k===m}">${v[0]}</button>`).join('');$('modeinfo').textContent=MODES[m][1];$('stage').style.cursor=m==='self'?'pointer':'';if(mantra)choose(mantra.id)}
+function setMode(m){if(running)stop();else music(false);S.mode=m;roundT=0;showNav();$('modes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${k===m}">${v[0]}</button>`).join('');$('modeinfo').textContent=MODES[m][1];$('stage').style.cursor=m==='self'?'pointer':'';if(mantra)choose(mantra.id)}
 const showRate=()=>$('rateo').textContent=(S.rate<.7?'Very slow':S.rate<.95?'Slow':S.rate<1.05?'Normal':'Fast')+' · '+S.rate.toFixed(2)+'×';
 
 /* ---- controls ---- */
 $('modes').onclick=e=>{const m=e.target.dataset.m;if(m)setMode(m)};
 $('play').onclick=()=>running?stop():start();
 $('plus').onclick=()=>add(1);$('minus').onclick=()=>add(-1);
-$('stage').onclick=()=>S.mode==='self'&&add(1);
-$('pick').onchange=e=>{if(running)stop();choose(e.target.value)};
+$('stage').onclick=()=>S.mode==='self'&&tap();
+$('pick').onchange=e=>{if(running)stop();else music(false);choose(e.target.value)};
 $('rate').value=S.rate;$('rate').oninput=e=>{S.rate=+e.target.value;au.playbackRate=S.rate;roundT=0;showRate();save()};
 for(const k of['gap','bell']){$(k).value=S[k];$(k).onchange=e=>{S[k]=e.target.value;roundT=0;showNav();save()}}
+$('mus').value=S.mus;$('mvol').value=S.mvol;
+/* changing it while nothing plays gives a short sample */
+const sample=()=>{if(running)music(true);else{session('playback');try{ctx().resume()}catch{}music(true);clearTimeout(musT);musT=setTimeout(()=>music(false),8000)}};
+$('mus').onchange=e=>{S.mus=e.target.value;save();S.mus==='off'?music(false):sample()};
+$('mvol').oninput=e=>{S.mvol=+e.target.value;save();setLevel(.1)};$('mvol').onchange=()=>S.mus!=='off'&&sample();
 $('navon').onchange=e=>{S.nav=e.target.checked;showNav();save()};
 for(const k of['back','again','next'])$(k).onclick=()=>nav(k);
 $('target').onchange=e=>{const t=+e.target.value,m=S.mine.find(m=>m.id===mantra.id);if(m){m.target=t;m.ts=Date.now();save()}else{S.over[mantra.id]={target:t,ts:Date.now()};save()}mantra.target=t;drawCount()};
@@ -360,9 +386,9 @@ $('mk').onclick=()=>{if(seg){seg.mark();return}const src=ctx().createBufferSourc
 $('recs').onclick=async e=>{const d=e.target.dataset;
  if(d.p){const l=mantra.lines[d.p];once(lineText(l),l.words,+d.p)}
  else if(d.c){putClip(mantra.id+'|rec|'+lineText(mantra.lines[d.c]));drawRecs()}
- else if(d.r){if(recorder){recorder.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),r=recorder=new MediaRecorder(st),P=[];r.ondataavailable=x=>P.push(x.data);
-   r.onstop=async()=>{recorder=null;st.getTracks().forEach(t=>t.stop());try{const b=await decode(await new Blob(P,{type:r.mimeType}).arrayBuffer());setRec(+d.r,b,0,b.duration);vm('Recorded. It stays on this device only.')}catch{vm('The recording failed. Try again.')}drawRecs()};
-   r.start();e.target.textContent='Stop';e.target.className='hot';vm('Recording…')}catch{recorder=null;vm('No microphone access. Record with your phone\'s recorder and choose the file above.')}}};
+ else if(d.r){if(recorder){recorder.stop();return}music(false,.1);session('play-and-record');try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),r=recorder=new MediaRecorder(st),P=[];r.ondataavailable=x=>P.push(x.data);
+   r.onstop=async()=>{recorder=null;st.getTracks().forEach(t=>t.stop());session('playback');try{const b=await decode(await new Blob(P,{type:r.mimeType}).arrayBuffer());setRec(+d.r,b,0,b.duration);vm('Recorded. It stays on this device only.')}catch{vm('The recording failed. Try again.')}drawRecs()};
+   r.start();e.target.textContent='Stop';e.target.className='hot';vm('Recording…')}catch{recorder=null;session('playback');vm('No microphone access. Record with your phone\'s recorder and choose the file above.')}}};
 showRate();choose(S.cur);setMode(S.mode);loadReady();navigator.storage?.persist?.().catch(()=>{});
 /* the screen lock is dropped when the app is hidden: take it again */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running)navigator.wakeLock?.request('screen').then(l=>{if(running)lock=l;else l.release()}).catch(()=>{})});
