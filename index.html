@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mantra Guru</title>
+<meta name="description" content="Guided mantra chanting with a voice, word meanings and a 108-bead mala. Works offline.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8b41c" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#2c0711" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mantra Guru"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(fonts/mukta-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-08FF,U+2000-200B,U+200E-20B8,U+20BA-25CB,U+25CD-2FFF}
+@font-face{font-family:Mukta;font-weight:600;font-display:swap;src:url(fonts/mukta-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-08FF,U+2000-200B,U+200E-20B8,U+20BA-25CB,U+25CD-2FFF}
+@font-face{font-family:Mukta;font-weight:700;font-display:swap;src:url(fonts/mukta-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-08FF,U+2000-200B,U+200E-20B8,U+20BA-25CB,U+25CD-2FFF}
+@font-face{font-family:'Tiro Devanagari Sanskrit';font-display:swap;src:url(fonts/tiro-devanagari-sanskrit-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-08FF,U+2000-200B,U+200E-20B8,U+20BA-25CB,U+25CD-2FFF}
+@font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(fonts/mukta-devanagari-400-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:600;font-display:swap;src:url(fonts/mukta-devanagari-600-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:700;font-display:swap;src:url(fonts/mukta-devanagari-700-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:'Tiro Devanagari Sanskrit';font-display:swap;src:url(fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+:root{color-scheme:light dark;
+--bg:light-dark(#f8b41c,#2c0711);--ink:light-dark(#3d0913,#ffe2a3);--soft:light-dark(#6a2216,#e6b277);
+--hot:light-dark(#b80d2c,#ff6a4d);--onhot:light-dark(#fff6dd,#2c0711);--line:light-dark(#d08a08,#6b2530);
+--field:light-dark(#ffd36b,#43101c);--bead:light-dark(#c47a1c,#6e3040);--low:light-dark(#4d0c1a,#1d040a);--lowink:#ffe9bd;--lowsoft:#eebd80;--lowline:#83333f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}button{touch-action:manipulation}
+body{margin:0;padding-top:env(safe-area-inset-top);-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,"Noto Sans Devanagari",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+.in{max-width:1120px;margin:auto;padding-inline:max(16px,4vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:6px 16px;background:var(--field);cursor:pointer;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+select,input:not([type=range],[type=file]),textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:8px 12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0}
+label{display:block;font-weight:600}
+.hot{background:var(--hot);color:var(--onhot)}
+header{display:flex;gap:10px;align-items:center;padding-block:12px}
+header h1{font:400 26px/1.1 "Tiro Devanagari Sanskrit",serif;flex:none}
+header select{flex:1;max-width:420px;margin-left:auto;text-overflow:ellipsis}
+#top{display:grid;gap:18px;padding-bottom:28px}
+#stage{position:relative;max-width:560px;width:100%;margin:auto;aspect-ratio:36/43}
+#mala{position:absolute;inset:0;width:100%;height:100%}
+#mala circle{fill:var(--bead);transition:fill .3s}
+#mala .on{fill:var(--hot)}#mala .now{fill:var(--ink);stroke:var(--hot);stroke-width:2.5}
+#mala .thread{fill:none;stroke:var(--soft);stroke-width:1.2}
+#mid{position:absolute;inset:9% 11% 13%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}
+#state{font-weight:700;font-size:18px;padding:2px 18px;border-radius:99px;min-height:34px;background:var(--field)}
+#state.you{background:var(--hot);color:var(--onhot)}
+#words{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px}
+#words span{padding:3px 9px;border-radius:12px;font:400 clamp(25px,7.3vw,40px)/1.35 "Tiro Devanagari Sanskrit",serif}
+#words small{display:block;font:600 clamp(14px,3.8vw,18px)/1.3 Mukta,sans-serif;color:var(--soft)}
+#words .y{box-shadow:inset 0 0 0 2px var(--hot)}#words .w{background:var(--hot);color:var(--onhot)}#words .w small{color:var(--onhot)}
+#mean{min-height:4.2em;line-height:1.35;font-size:17px;display:flex;align-items:center;justify-content:center}
+#count b{font-size:clamp(34px,10vw,54px);line-height:1;font-weight:700}
+#count{line-height:1.3}
+#nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#nav button{min-height:54px;padding:4px}
+.ck{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}#navon{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--hot);margin:0}
+#side{display:grid;gap:14px;align-content:center}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--field);border-radius:14px;padding:4px}
+.seg button{background:none;padding:4px;border-radius:10px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#modeinfo{color:var(--soft);min-height:3.1em}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#play{flex:1;min-height:58px;font-size:20px;border-radius:16px}
+.sp{display:flex;justify-content:space-between}
+#low{background:var(--low);color:var(--lowink);padding-block:28px calc(48px + env(safe-area-inset-bottom));--field:light-dark(#6a1c2b,#3a0d17);--line:var(--lowline);--soft:var(--lowsoft);--hot:#ffb92e;--onhot:#3d0913;--ink:var(--lowink)}
+#low .in{display:grid;gap:34px}
+h2{font:400 25px/1.2 "Tiro Devanagari Sanskrit",serif;margin-bottom:10px}
+.ln{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding-block:14px;border-top:1px solid var(--line)}
+.ln>button{padding:0;width:44px;height:44px}
+.ln.cur>button{background:var(--hot);color:var(--onhot)}
+.ws{display:flex;flex-wrap:wrap;gap:8px}
+.ws button{text-align:left;font-weight:400;padding:6px 12px;line-height:1.3}
+.ws b{display:block;font:400 22px/1.4 "Tiro Devanagari Sanskrit",serif}.ws i{font-style:normal;font-weight:600;color:var(--soft);display:block}
+.ws em{font-style:normal;font-size:15px}
+.tip{color:var(--soft);margin-top:8px}
+#sets{display:grid;gap:18px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center}
+#days div{display:flex;flex-direction:column;justify-content:flex-end;height:130px;font-size:14px}
+#days i{display:block;background:var(--hot);border-radius:6px 6px 0 0;margin-top:4px}
+#days span{border-top:1px solid var(--line);color:var(--soft)}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(680px,calc(100vw - 20px));max-height:92vh;padding:20px;overflow:auto}
+dialog::backdrop{background:#1d040ac0}
+dialog form,.st{display:grid;gap:14px}
+textarea{font:400 21px/1.6 "Tiro Devanagari Sanskrit",serif;min-height:150px;resize:vertical}
+.wd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 8px;padding-block:8px;border-top:1px solid var(--line)}
+.wd b{grid-column:1/-1;font:400 21px/1.3 "Tiro Devanagari Sanskrit",serif}
+.msg{background:var(--field);padding:10px 14px;border-radius:12px}.msg:empty{display:none}
+.rec{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-block:8px}
+.rec b{flex:1;font:400 19px/1.35 "Tiro Devanagari Sanskrit",serif}.rec button{padding:4px 12px;flex:none}
+a{color:inherit}
+@media(max-width:480px){header h1{font-size:20px}header{gap:8px}header select{padding-inline:8px 4px}#new{padding-inline:11px}}
+#gist{padding-top:10px}
+@media(min-width:860px){#top{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px}#words span{font-size:36px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="in">
+<header><h1>Mantra Guru</h1><select id="pick" aria-label="Choose a mantra"></select><button id="new" class="hot">+ Add</button></header>
+<main id="top">
+<div id="stage"><svg id="mala" viewBox="0 0 360 430" aria-hidden="true"></svg>
+<div id="mid"><div id="state" role="status">Ready</div><div id="words"></div><div id="mean"></div><div id="count"></div></div></div>
+<div id="side">
+<div class="seg" id="modes"></div>
+<p id="modeinfo"></p>
+<div class="row"><button id="play" class="hot">Start</button><button id="minus" aria-label="Reduce count by one">−1</button><button id="plus" aria-label="Increase count by one">+1</button></div>
+<div id="nav" hidden><button id="back">‹ Back</button><button id="again">Hear again</button><button id="next">Next ›</button></div>
+<label class="ck" for="navon"><input type="checkbox" id="navon"><span>Back / Next controls</span></label>
+<label for="rate"><span class="sp"><span>Voice speed</span><span id="rateo"></span></span><input id="rate" type="range" min="0.5" max="1.2" step="0.05"></label>
+<p id="left"></p><p id="warn" class="msg" role="status"></p>
+</div>
+</main>
+</div>
+<div id="low"><div class="in">
+<section><div class="sp row"><h2>Full mantra, words and meaning</h2><div class="row"><button id="voice">Change voice</button><button id="edit">Edit mantra</button></div></div><p id="gist" style="padding-bottom:14px"></p><div id="full"></div></section>
+<section><h2>Practice settings</h2><div id="sets">
+<label for="gap">Time for you to repeat<select id="gap"><option value="1">Same as the guru</option><option value="1.5">1.5 times longer</option><option value="2">2 times longer</option><option value="hold">Wait until I press Next</option></select></label>
+<label for="target">Daily goal<select id="target"></select></label>
+<label for="bell">Mala sound<select id="bell"><option value="1">Soft tick on every bead</option><option value="2">Bell only when a mala is complete</option><option value="0">Off</option></select></label>
+</div></section>
+<section id="inst" hidden><h2>Install on this device</h2><p id="insthow"></p><button id="instb" class="hot" style="margin-top:12px" hidden>Install app</button></section>
+<section><h2>Last 7 days</h2><div id="days"></div><p id="saved" class="tip"></p><p id="off" class="tip" role="status">Saving for offline use…</p></section>
+</div></div>
+
+<dialog id="ed"><form id="ef"><h2 id="edt">New mantra</h2>
+<label for="who">Who is it for?<input id="who" placeholder="e.g. Me, Mother, Father" autocomplete="off"></label>
+<label for="name">Mantra name<input id="name" autocomplete="off"></label>
+<label for="txt">Paste the mantra here in Hindi/Sanskrit letters. Put only as many words on a line as you chant in one breath (2–3).<textarea id="txt"></textarea></label>
+<div class="row"><button type="button" id="by2">Split into 2-word lines</button></div>
+<p id="emsg" class="msg" role="status"></p>
+<div id="wds"></div>
+<div class="row"><button class="hot">Save</button><button type="button" data-x>Close</button><button type="button" id="del">Delete mantra</button></div>
+</form></dialog>
+
+<dialog id="vo"><div class="st"><h2>Guru voice</h2>
+<p>Your Pandit ji's own voice is the most reliable. If you add it, it plays first. Otherwise you hear the built-in voice, or this device's Hindi voice for mantras you add.</p>
+<div><b>Pandit ji's recording file</b><p>The full mantra once, with a short pause after each line. The app splits it into lines.</p><input type="file" id="vf" accept="audio/*,video/mp4"></div>
+<div class="row"><button id="mk">Split it myself while listening</button></div>
+<div id="recs"></div>
+<p id="vmsg" class="msg" role="status"></p>
+<div class="row"><button data-x class="hot">Done</button></div></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const W=(...a)=>a.map(([d,r,m])=>({d,r,m}));
+const OM=['ॐ','Om','परमात्मा का पवित्र नाद'];
+/* ---- ready mantras: line = {words, tip} ---- */
+const READY=[
+{id:'un',title:'श्री उग्र नृसिंह मंत्र',gist:'जो उग्र और वीर हैं, जो महाविष्णु हैं, जो अग्नि की तरह प्रज्वलित हैं और जिनके मुख सब दिशाओं में हैं; जो भीषण होते हुए भी भद्र (कल्याणकारी) हैं और मृत्यु के भी मृत्यु हैं, ऐसे भगवान नृसिंह को मैं नमस्कार करता हूँ।',lines:[
+{words:W(OM,['उग्रं','Ug-ram','जो उग्र हैं'],['वीरं','Vee-ram','जो वीर हैं'],['महाविष्णुं','Ma-haa-vish-num','जो महाविष्णु हैं']),tip:'“ष्णु” में ष् और ण दोनों पर जीभ तालु की ओर मुड़ती है। “वी” लंबा है।'},
+{words:W(['ज्वलन्तं','Jva-lan-tam','अग्नि की तरह प्रज्वलित'],['सर्वतोमुखम्','Sar-va-to-mu-kham','जिनके मुख सब दिशाओं में हैं']),tip:'“ज्व” एक साथ बोलें, “जवलन्तं” नहीं। अंत का “म्” आधा है।'},
+{words:W(['नृसिंहं','Nri-sim-ham','भगवान नृसिंह को'],['भीषणं','Bhee-sha-nam','जो भीषण हैं'],['भद्रं','Bhad-ram','जो कल्याणकारी हैं']),tip:'“नृ” को “न्रि” जैसा छोटा बोलें। “भी” लंबा है और “भ” में साँस साफ़ सुनाई दे।'},
+{words:W(['मृत्युमृत्युं','Mrit-yu-mrit-yum','जो मृत्यु के भी मृत्यु हैं'],['नमाम्यहम्','Na-maam-ya-ham','मैं नमस्कार करता हूँ']),tip:'पहले धीरे: मृत्यु + मृत्युं। फिर नमामि + अहम् मिलकर “नमाम्यहम्”, इसमें “मा” लंबा है।'}]},
+{id:'pr',title:'श्री प्रत्यंगिरा मंत्र',gist:'ऐं, ह्रीं, श्रीं शक्ति के बीज-मंत्र हैं। हे माँ प्रत्यंगिरा, मेरी रक्षा करो, रक्षा करो; मेरे शत्रुओं को तोड़ दो, नष्ट कर दो। फें हुं फट् उग्र बीज-ध्वनियाँ हैं, इनका शब्दशः अर्थ नहीं होता। स्वाहा यानी समर्पण।',lines:[
+{words:W(OM,['ऐं','Aim','वाणी (सरस्वती) का बीज'],['ह्रीं','Hreem','माया (शक्ति) का बीज'],['श्रीं','Shreem','लक्ष्मी का बीज']),tip:'“ह्रीं” में ह् और र एक साथ हैं, “हीं” नहीं। तीनों के अंत में नाक से गूँज आती है।'},
+{words:W(['प्रत्यंगिरे','Prat-yan-gi-ray','हे माँ प्रत्यंगिरा'],['मां','Maam','मेरी']),tip:'“त्यं” के बाद “गि” छोटा है। “मां” लंबा बोलें।'},
+{words:W(['रक्ष','Rak-sha','रक्षा करो'],['रक्ष','Rak-sha','रक्षा करो']),tip:'“क्ष” यानी क् + ष। अंत का “अ” पूरा बोलें, “रक्ष्” पर न काटें।'},
+{words:W(['मम','Ma-ma','मेरे'],['शत्रून्','Shat-roon','शत्रुओं को']),tip:'“त्रू” लंबा है और अंत में आधा “न्” है।'},
+{words:W(['भंजय','Bhan-ja-ya','तोड़ दो'],['भंजय','Bhan-ja-ya','नष्ट कर दो']),tip:'“भ” में साँस साफ़ रखें और अंत का “य” पूरा बोलें।'},
+{words:W(['फें','Phem','उग्र बीज-ध्वनि'],['हुं','Hum','उग्र बीज-ध्वनि'],['फट्','Phat','उग्र बीज-ध्वनि'],['स्वाहा','Svaa-haa','समर्पण']),tip:'“फ” को होंठ मिलाकर प् + ह बोलें, अंग्रेज़ी f नहीं। “फट्” झटके से रुकता है। “स्वाहा” के दोनों “आ” लंबे हैं।'}]},
+{id:'mm',title:'महामृत्युंजय मंत्र',gist:'हम तीन नेत्रों वाले शिव को पूजते हैं, जो सुगंधमय हैं और सबका पोषण करते हैं। जैसे पका फल डंठल से सहज छूट जाता है, वैसे ही हम मृत्यु के बंधन से छूटें, अमरत्व से नहीं।',lines:[
+{words:W(OM,['त्र्यम्बकं','Tryam-ba-kam','तीन नेत्रों वाले शिव को'],['यजामहे','Ya-jaa-ma-hay','हम पूजते हैं']),tip:'“त्र्य” एक साथ बोलें: त् + र् + य। “त्रियम्बकं” नहीं।'},
+{words:W(['सुगन्धिं','Su-gan-dhim','सुगंध से भरे, शुभ कीर्ति वाले'],['पुष्टिवर्धनम्','Push-ti-var-dha-nam','पोषण और बल बढ़ाने वाले']),tip:'अंत का “म्” आधा है, होंठ बंद करके रुकें।'},
+{words:W(['उर्वारुकमिव','Ur-vaa-ru-ka-mi-va','ककड़ी के पके फल की तरह'],['बन्धनान्','Ban-dha-naan','बंधन (डंठल) से']),tip:'“वा” लंबा है। अंत में आधा “न्” है।'},
+{words:W(['मृत्योर्मुक्षीय','Mrit-yor-muk-shee-ya','मृत्यु से मुक्त हो जाऊँ'],['माऽमृतात्','Maa-mri-taat','पर अमरत्व से अलग न होऊँ']),tip:'पहले धीरे: मृत्योर् + मुक्षीय। “क्षी” लंबा है। ऽ पर “मा” को थोड़ा खींचें।'}]},
+{id:'ga',title:'गायत्री मंत्र',gist:'हम सविता देव के उस श्रेष्ठ, पाप हरने वाले तेज का ध्यान करते हैं। वह हमारी बुद्धि को सही मार्ग पर प्रेरित करे।',lines:[
+{words:W(OM,['भूर्भुवः','Bhoor-bhu-vah','पृथ्वी और अंतरिक्ष'],['स्वः','Swah','स्वर्ग लोक']),tip:'“भूर्” लंबा, “भु” छोटा। विसर्ग (ः) पर हल्की “ह” की साँस छोड़ें।'},
+{words:W(['तत्सवितुर्वरेण्यं','Tat-sa-vi-tur-va-rayn-yam','उस सविता देव का वरण करने योग्य']),tip:'तत् + सवितुर् + वरेण्यं। “ण्य” में जीभ ऊपर तालु की ओर मुड़ती है।'},
+{words:W(['भर्गो','Bhar-go','पाप नाशक तेज'],['देवस्य','Day-vas-ya','देव का'],['धीमहि','Dhee-ma-hi','हम ध्यान करते हैं']),tip:'“धी” लंबा, “हि” छोटा।'},
+{words:W(['धियो','Dhi-yo','बुद्धियों को'],['यो','Yo','जो'],['नः','Nah','हमारी'],['प्रचोदयात्','Pra-cho-da-yaat','प्रेरित करे']),tip:'“यात्” लंबा, अंत में आधा “त्”।'}]},
+{id:'vk',title:'वक्रतुण्ड महाकाय',gist:'हे मुड़ी सूँड और विशाल शरीर वाले, करोड़ों सूर्यों जैसे तेजस्वी गणेश जी, मेरे सब कार्य सदा बिना विघ्न के पूरे करें।',lines:[
+{words:W(['वक्रतुण्ड','Vak-ra-tun-da','मुड़ी हुई सूँड वाले'],['महाकाय','Ma-haa-kaa-ya','विशाल शरीर वाले']),tip:'“तुण्ड” का “ण्ड” जीभ मोड़कर।'},
+{words:W(['सूर्यकोटि','Soor-ya-ko-ti','करोड़ों सूर्यों के'],['समप्रभ','Sa-ma-pra-bha','समान चमक वाले']),tip:'अंत के “भ” में “अ” पूरा बोलें।'},
+{words:W(['निर्विघ्नं','Nir-vigh-nam','बिना बाधा के'],['कुरु','Ku-ru','कीजिए'],['मे','May','मेरे'],['देव','Day-va','हे देव']),tip:'“घ्न” एक साथ: विघ् + नं।'},
+{words:W(['सर्वकार्येषु','Sar-va-kaar-yay-shu','सब कार्यों में'],['सर्वदा','Sar-va-daa','सदा']),tip:'“दा” लंबा है।'}]},
+{id:'ns',title:'ॐ नमः शिवाय',gist:'कल्याण स्वरूप शिव को नमस्कार।',lines:[{words:W(OM,['नमः','Na-mah','नमस्कार'],['शिवाय','Shi-vaa-ya','शिव को']),tip:'“शि” छोटा, “वा” लंबा। अंत का “य” पूरा बोलें।'}]},
+{id:'vs',title:'ॐ नमो भगवते वासुदेवाय',gist:'भगवान वासुदेव (श्रीकृष्ण) को नमस्कार।',lines:[{words:W(OM,['नमो','Na-mo','नमस्कार'],['भगवते','Bha-ga-va-tay','भगवान को'],['वासुदेवाय','Vaa-su-day-vaa-ya','वासुदेव को']),tip:'“वा” दोनों जगह लंबा है।'}]}];
+const CUTS={"ॐ त्र्यम्बकं यजामहे":[0.309,0.634],"सुगन्धिं पुष्टिवर्धनम्":[0.392],"उर्वारुकमिव बन्धनान्":[0.507],"मृत्योर्मुक्षीय माऽमृतात्":[0.581],"ॐ भूर्भुवः स्वः":[0.318,0.76],"भर्गो देवस्य धीमहि":[0.317,0.644],"धियो यो नः प्रचोदयात्":[0.237,0.384,0.563],"वक्रतुण्ड महाकाय":[0.513],"सूर्यकोटि समप्रभ":[0.55],"निर्विघ्नं कुरु मे देव":[0.511,0.644,0.839],"सर्वकार्येषु सर्वदा":[0.62],"ॐ नमः शिवाय":[0.349,0.577],"ॐ नमो भगवते वासुदेवाय":[0.184,0.355,0.617],"ॐ उग्रं वीरं महाविष्णुं":[0.311,0.502,0.684],"ज्वलन्तं सर्वतोमुखम्":[0.418],"नृसिंहं भीषणं भद्रं":[0.359,0.677],"मृत्युमृत्युं नमाम्यहम्":[0.542],"ॐ ऐं ह्रीं श्रीं":[0.231,0.539,0.773],"प्रत्यंगिरे मां":[0.694],"रक्ष रक्ष":[0.462],"मम शत्रून्":[0.339],"भंजय भंजय":[0.52],"फें हुं फट् स्वाहा":[0.18,0.341,0.558]}; /* measured word ends inside each ready line, 0..1 */
+const SPRITE={"src":"audio/guru.mp3","clips":[["ॐ",0,1.149],["त्र्यम्बकं",1.149,1.228],["यजामहे",2.377,1.149],["सुगन्धिं",3.527,1.149],["पुष्टिवर्धनम्",4.676,1.489],["उर्वारुकमिव",6.165,1.411],["बन्धनान्",7.576,1.149],["मृत्योर्मुक्षीय",8.725,1.646],["माऽमृतात्",10.371,1.228],["ॐ त्र्यम्बकं यजामहे",11.598,2.691],["सुगन्धिं पुष्टिवर्धनम्",14.289,2.273],["उर्वारुकमिव बन्धनान्",16.562,2.194],["मृत्योर्मुक्षीय माऽमृतात्",18.756,2.586],["भूर्भुवः",21.342,1.228],["स्वः",22.57,0.914],["तत्सवितुर्वरेण्यं",23.484,1.959],["भर्गो",25.443,0.914],["देवस्य",26.358,1.071],["धीमहि",27.429,1.149],["धियो",28.578,0.914],["यो",29.492,0.836],["नः",30.328,0.993],["प्रचोदयात्",31.321,1.567],["ॐ भूर्भुवः स्वः",32.888,2.508],["तत्सवितुर्वरेण्यं",35.396,1.959],["भर्गो देवस्य धीमहि",37.355,2.273],["धियो यो नः प्रचोदयात्",39.628,2.351],["वक्रतुण्ड",41.979,1.228],["महाकाय",43.207,1.228],["सूर्यकोटि",44.434,1.228],["समप्रभ",45.662,1.071],["निर्विघ्नं",46.733,1.228],["कुरु",47.961,0.836],["मे",48.797,0.836],["देव",49.633,0.914],["सर्वकार्येषु",50.547,1.567],["सर्वदा",52.114,1.071],["वक्रतुण्ड महाकाय",53.185,2.038],["सूर्यकोटि समप्रभ",55.223,2.116],["निर्विघ्नं कुरु मे देव",57.339,2.116],["सर्वकार्येषु सर्वदा",59.455,2.351],["नमः",61.806,0.836],["शिवाय",62.642,0.914],["ॐ नमः शिवाय",63.556,2.038],["नमो",65.593,0.914],["भगवते",66.508,1.149],["वासुदेवाय",67.657,1.411],["ॐ नमो भगवते वासुदेवाय",69.068,3.082],["उग्रं",72.15,1.071],["वीरं",73.221,0.914],["महाविष्णुं",74.136,1.411],["ज्वलन्तं",75.546,1.149],["सर्वतोमुखम्",76.696,1.567],["नृसिंहं",78.263,1.228],["भीषणं",79.491,1.149],["भद्रं",80.64,0.993],["मृत्युमृत्युं",81.633,1.646],["नमाम्यहम्",83.278,1.411],["ॐ उग्रं वीरं महाविष्णुं",84.689,3.474],["ज्वलन्तं सर्वतोमुखम्",88.163,2.351],["नृसिंहं भीषणं भद्रं",90.514,2.691],["मृत्युमृत्युं नमाम्यहम्",93.205,2.429],["ऐं",95.634,1.071],["ह्रीं",96.705,1.228],["श्रीं",97.933,0.914],["प्रत्यंगिरे",98.847,1.149],["मां",99.997,0.836],["रक्ष",100.833,0.914],["मम",101.747,0.914],["शत्रून्",102.661,1.149],["भंजय",103.811,0.914],["फें",104.725,0.914],["हुं",105.639,0.758],["फट्",106.397,0.758],["स्वाहा",107.154,1.228],["ॐ ऐं ह्रीं श्रीं",108.382,3.788],["प्रत्यंगिरे मां",112.17,1.306],["रक्ष रक्ष",113.476,1.959],["मम शत्रून्",115.435,1.567],["भंजय भंजय",117.002,1.802],["फें हुं फट् स्वाहा",118.805,2.429]]};
+
+/* ---- Devanagari to easy Roman, used when AI is not ---- */
+const C={क:'k',ख:'kh',ग:'g',घ:'gh',ङ:'ng',च:'ch',छ:'chh',ज:'j',झ:'jh',ञ:'ny',ट:'t',ठ:'th',ड:'d',ढ:'dh',ण:'n',त:'t',थ:'th',द:'d',ध:'dh',न:'n',प:'p',फ:'ph',ब:'b',भ:'bh',म:'m',य:'y',र:'r',ल:'l',व:'v',श:'sh',ष:'sh',स:'s',ह:'h',ळ:'l'};
+const V={अ:'a',आ:'aa',इ:'i',ई:'ee',उ:'u',ऊ:'oo',ऋ:'ri',ॠ:'ree',ए:'e',ऐ:'ai',ओ:'o',औ:'au'};
+const M={'ा':'aa','ि':'i','ी':'ee','ु':'u','ू':'oo','ृ':'ri','ॄ':'ree','े':'e','ै':'ai','ो':'o','ौ':'au'};
+function roman(s){let o='';s=s.normalize('NFC');for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];
+ if(c==='ॐ')o+='Om';else if(C[c]){o+=C[c];if(!M[n]&&n!=='्'&&n!=='़')o+='a'}else if(V[c])o+=V[c];else if(M[c])o+=M[c];
+ else if(c==='ं')o+=!n||'पफबभम'.includes(n)?'m':'n';else if(c==='ँ')o+='n';else if(c==='ः')o+='h';else if(c==='ऽ')o+="'";else if(/[A-Za-z-]/.test(c))o+=c}
+ return o.charAt(0).toUpperCase()+o.slice(1)}
+const clean=s=>s.replace(/[।॥|,;:."“”!?०-९0-9]/g,' ').replace(/[\u200b-\u200d\ufeff]/g,'').replace(/\s+/g,' ').trim();
+const lineText=l=>l.words.map(w=>w.d).join(' ');
+const weight=s=>1+[...s].filter(c=>C[c]||V[c]||'ाीूेैोौ'.includes(c)).length;
+
+/* ---- state ---- */
+const KEY='mantra-guru-1';
+let S={mine:[],over:{},days:{},cur:'mm',mode:'learn',rate:.8,gap:'1',nav:false,bell:'1',ts:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+if(!S.v2){S.v2=1;S.cur='un'}if(!S.v3){S.v3=1;S.gap='1';delete S.reps} /* open once on the family's own mantra */
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const all=()=>[...S.mine.filter(m=>!m.gone),...READY.map(m=>({...m,...S.over[m.id]}))];
+let mantra,li=0,wi=-1,ui=0; /* li: line on screen, ui: position in units() */
+const target=()=>+mantra.target||108;
+const got=(d=day())=>S.days[mantra.id]?.[d]?.[0]||0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$('saved').textContent='Your counts and mantras are saved on this device only.'}catch{$('saved').textContent='This browser is not letting the app save. Counts will be lost when you close it.'}}
+
+/* ---- voice clips: key = owner|text -> {blob,dur} ---- */
+const clips=new Map;let idb=null;
+const dbReady=new Promise(r=>{try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>{idb=q.result;const g=idb.transaction('c').objectStore('c').openCursor();g.onsuccess=()=>{const c=g.result;if(c){clips.set(c.key,c.value);c.continue()}else r()};g.onerror=r};q.onerror=r}catch{r()}});
+function putClip(k,v){v?clips.set(k,v):clips.delete(k);if(k.startsWith('ready|'))return;try{const s=idb.transaction('c','readwrite').objectStore('c');v?s.put(v,k):s.delete(k)}catch{}}
+let ac;const ctx=()=>ac??=new (window.AudioContext||webkitAudioContext)();
+function wav(buf,s,e){const sr=buf.sampleRate,ch=buf.getChannelData(0),step=Math.max(1,Math.floor(sr/22050)),rate=sr/step;let a=Math.max(0,Math.floor(s*sr)),b=Math.min(ch.length,Math.floor(e*sr));
+ let pk=0;for(let i=a;i<b;i++)pk=Math.max(pk,Math.abs(ch[i]));const th=Math.max(.008,pk*.04),pad=.07*sr;
+ let x=a,y=b-1;while(x<y&&Math.abs(ch[x])<th)x++;while(y>x&&Math.abs(ch[y])<th)y--;a=Math.max(a,Math.floor(x-pad));b=Math.min(b,Math.floor(y+pad*1.6));
+ const n=Math.floor((b-a)/step),v=new DataView(new ArrayBuffer(44+n*2)),t=(o,q)=>[...q].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt()));
+ t(0,'RIFF');v.setUint32(4,36+n*2,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,n*2,true);
+ const g=pk?Math.min(4,.85/pk):1,fade=.012*rate;
+ for(let i=0;i<n;i++){let z=0;for(let j=0;j<step;j++)z+=ch[a+i*step+j]||0;z=z/step*g*Math.min(1,i/fade,(n-i)/fade);v.setInt16(44+i*2,Math.max(-1,Math.min(1,z))*32767,true)}
+ return{blob:new Blob([v],{type:'audio/wav'}),dur:n/rate}}
+const decode=ab=>new Promise((y,n)=>{const p=ctx().decodeAudioData(ab,y,n);p?.catch?.(n)});
+async function loadReady(){if(!SPRITE)return;try{const r=await fetch(SPRITE.src);if(!r.ok)throw 0;const b=await decode(await r.arrayBuffer());for(const[t,s,d]of SPRITE.clips)putClip('ready|'+t,wav(b,s,s+d))}catch{warn('The built-in voice did not load, so this device\'s Hindi voice is used.')}}
+const find=t=>clips.get(mantra.id+'|rec|'+t)||clips.get('ready|'+t);
+const warn=t=>$('warn').textContent=t||'';
+
+/* ---- speaking ---- */
+const au=new Audio;au.preservesPitch=au.webkitPreservesPitch=true;
+let tok=0,cancel=null,running=false;
+const hiVoice=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^hi/i.test(v.lang));return v.find(v=>/natural|google|neural|enhanced/i.test(v.name))||v[0]}catch{}};
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch{}
+function track(words,frac){const line=words.map(w=>w.d).join(' '),cut=CUTS[line];if(cut&&find(line)===clips.get('ready|'+line)){const i=cut.findIndex(c=>frac<c);return i<0?words.length-1:i}
+ const ws=words.map(w=>find(w.d)?.dur||weight(w.d)*.16),sum=ws.reduce((a,b)=>a+b,0);let a=0,i=0;for(;i<ws.length-1;i++){a+=ws[i]/sum;if(frac<a)break}return i}
+const estimate=words=>words.reduce((a,w)=>a+(find(w.d)?.dur||weight(w.d)*.16),0);
+/* resolves with seconds spoken; onfrac(0..1) follows the voice */
+function say(text,secs,onfrac){return new Promise(res=>{const t0=performance.now();let raf,done=false;
+ const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf);cancel=null;res((performance.now()-t0)/1000)};
+ const c=find(text);
+ if(c){c.url??=URL.createObjectURL(c.blob);au.src=c.url;au.playbackRate=au.defaultPlaybackRate=S.rate;au.onended=end;
+  au.onerror=()=>{warn('This voice did not play.');end()};const f=()=>{onfrac(Math.min(1,au.currentTime/c.dur));raf=requestAnimationFrame(f)};f();
+  cancel=()=>{au.pause();end()};au.play().catch(e=>{if(e.name!=='AbortError')warn('Press Start once more to play the voice.');end()});return}
+ const d=secs*1000/S.rate,f=()=>{onfrac(Math.min(1,(performance.now()-t0)/d));raf=requestAnimationFrame(f)};
+ const v=hiVoice();
+ if(v){const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=S.rate*.8;u.onstart=f;u.onend=u.onerror=end;const g=setTimeout(end,d*4+5000);cancel=()=>{clearTimeout(g);speechSynthesis.cancel();end()};speechSynthesis.speak(u)}
+ else{warn('No Hindi voice on this device. Add a recording from “Change voice”.');f();const g=setTimeout(end,d);cancel=()=>{clearTimeout(g);end()}}
+})}
+const wait=ms=>new Promise(r=>{const t=setTimeout(()=>{cancel=null;r()},ms);cancel=()=>{clearTimeout(t);cancel=null;r()}});
+function tone(f,vol,len){if(S.bell==='0')return;try{const c=ctx(),n=c.currentTime;[1,2.76,5.4].forEach((k,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(vol/(i*2+1),n);g.gain.exponentialRampToValueAtTime(.0001,n+len/(i+1));o.connect(g).connect(c.destination);o.start();o.stop(n+len)})}catch{}}
+
+/* ---- practice loop ---- */
+const MODES={learn:['Word','The guru says one word, then waits just as long for you to say it. Then the next word.'],line:['Line','The guru says one line, then waits just as long for you to say it. Then the next line.'],jap:['Together','The guru chants slowly without stopping. Chant along.'],self:['Silent','Chant on your own. Tap the mala each time you finish the mantra.']};
+let lock=null,roundT=0;
+function stop(){tok++;running=false;cancel?.();cancel=null;wi=-1;phase('Paused');$('play').textContent='Continue';try{lock?.release()}catch{}lock=null;drawLine()}
+/* every word or line comes exactly once per round, in order; the count goes up only after the last one */
+const units=()=>mantra.lines.flatMap((l,i)=>S.mode==='learn'?l.words.map((w,k)=>({l:i,k,words:[w]})):[{l:i,k:0,words:l.words}]);
+let act='',hold=false;
+function still(u){li=u.l;wi=-1;drawLine();if(S.mode==='learn'){$('words').children[u.k].className='y';$('mean').textContent=u.words[0].m||''}}
+async function start(){if(S.mode==='self'){add(1);return}
+ const me=++tok,ok=()=>me===tok,U=units();running=true;act='';warn('');try{ctx().resume()}catch{}$('play').textContent='Pause';
+ navigator.wakeLock?.request('screen').then(l=>{if(running)lock=l;else l.release()}).catch(()=>{});
+ const goal=got()<target()?target():(Math.floor(got()/108)+1)*108;
+ let t0=performance.now(),whole=ui===0,mute=hold;
+ while(ok()){const u=U[ui];let t=0;
+  if(!mute){if(li!==u.l||$('words').children.length!==mantra.lines[u.l].words.length){li=u.l;wi=-1;drawLine()}
+   phase(S.mode==='jap'?'Chant along':'Listen');t=await say(u.words.map(w=>w.d).join(' '),estimate(u.words),f=>setWord(u.k+track(u.words,f)));if(!ok())return}
+  if(!act){
+   if(hold||(S.gap==='hold'&&S.mode!=='jap')){whole=false;still(u);phase('Say it, then press Next',1);await new Promise(y=>cancel=()=>{cancel=null;y()})}
+   else if(S.mode==='jap')await wait(260);
+   else{still(u);phase('Your turn',1);await wait(Math.max(1000,t*1000*S.gap))}
+   if(!ok())return}
+  const a=act;act='';mute=false;if(a)whole=false;
+  if(a==='back'){ui=Math.max(0,ui-1);hold=mute=true;continue}
+  if(a==='again')continue;
+  hold=false;ui++;if(ui<U.length)continue;
+  ui=0;if(whole)roundT=(performance.now()-t0)/1000;add(1);
+  if(got()>=goal){running=false;tok++;still(U[0]);phase(goal===target()?'Goal complete':'Mala complete');$('play').textContent='One more mala';try{lock?.release()}catch{}lock=null;return}
+  await wait(700);act='';t0=performance.now();whole=true}}
+function nav(a){if(running){act=a;cancel?.();return}
+ const U=units();if(a==='again'){const u=U[ui];once(u.words.map(w=>w.d).join(' '),u.words,u.l,u.k);return}
+ ui=Math.min(U.length-1,Math.max(0,ui+(a==='back'?-1:1)));hold=false;still(U[ui]);$('play').textContent=ui?'Continue from here':'Start'}
+const showNav=()=>{$('nav').hidden=S.mode==='self'||!(S.nav||S.gap==='hold');$('navon').checked=S.nav};
+async function once(text,words,l,off=0){if(running)stop();const me=++tok;li=l;drawLine();phase('Listen');try{ctx().resume()}catch{}await say(text,estimate(words),f=>me===tok&&setWord(off+track(words,f)));if(me===tok){phase('Ready');setWord(-1)}}
+function add(n){const d=day(),o=S.days[mantra.id]??={},was=o[d]?.[0]||0,v=Math.max(0,was+n);o[d]=[v,Date.now()];save();
+ if(n>0){if(v%108===0||v===target())tone(528,.3,4);else if(S.bell==='1')tone(1250,.05,.12);try{navigator.vibrate?.(v%108?15:300)}catch{}}drawCount()}
+
+/* ---- drawing ---- */
+const pts=(()=>{const P=[],n=3.1,q=1440;for(let i=0;i<=q;i++){const a=Math.PI/2+i/q*2*Math.PI,c=Math.cos(a),s=Math.sin(a);P.push([180+168*Math.sign(c)*Math.abs(c)**(2/n),200+188*Math.sign(s)*Math.abs(s)**(2/n)])}
+ let L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const T=L.at(-1),out=[];let j=0;for(let k=1;k<=108;k++){const w=T*k/109;while(L[j]<w)j++;out.push(P[j])}return out})();
+$('mala').innerHTML='<path class="thread" d="M'+[[180,388],...pts,[180,388]].map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'"/>'+pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.7"/>`).join('')+'<g fill="var(--hot)"><path d="M174 402h12l5 26h-22z"/><path d="M173 401h14v5h-14z" fill="var(--ink)"/></g><circle cx="180" cy="390" r="10.5" style="fill:var(--ink)"/>';
+const beads=[...$('mala').querySelectorAll('circle')].slice(0,108);
+function phase(t,you){$('state').textContent=t;$('state').className=you?'you':''}
+function drawLine(){const l=mantra.lines[li];$('words').innerHTML=l.words.map(w=>`<span>${esc(w.d)}<small>${esc(w.r)}</small></span>`).join('');setWord(wi,1);
+ [...$('full').children].forEach((e,i)=>e.classList.toggle('cur',i===li))}
+function setWord(i,f){if(i===wi&&!f)return;wi=i;[...$('words').children].forEach((e,k)=>e.className=k===i?'w':'');const l=mantra.lines[li];
+ $('mean').textContent=i<0?l.words.map(w=>w.m).filter(Boolean).join(', ')||'Open “Edit mantra” to add the meaning.':l.words[i]?.m||''}
+function drawCount(){const n=got(),t=target(),inM=n&&n%108===0?108:n%108;beads.forEach((b,i)=>b.setAttribute('class',i<inM?(i===inM-1?'on now':'on'):''));
+ $('count').innerHTML=`<b>${n}</b> / ${t}<br>${n>=108?Math.floor(n/108)+' mala done':'Today'}`;
+ const r=t-n;$('left').textContent=r>0?`${r} left`+(roundT&&S.mode!=='self'?`, about ${Math.max(1,Math.round(r*(roundT+.7)/60))} min at this pace`:''):'Today\'s goal is complete.';
+ const D=[6,5,4,3,2,1,0].map(o=>[o,got(day(o))]),mx=Math.max(t,...D.map(d=>d[1]));
+ $('days').innerHTML=D.map(([o,v])=>{const d=new Date();d.setDate(d.getDate()-o);return`<div>${v}<i style="height:${v/mx*80}px"></i><span>${o?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]:'Today'}</span></div>`}).join('')}
+function choose(id){const A=all();mantra=A.find(m=>m.id===id)||A[0];S.cur=mantra.id;li=ui=0;hold=false;wi=-1;roundT=0;
+ $('pick').innerHTML=A.map(m=>`<option value="${esc(m.id)}">${esc((m.who?m.who+': ':'')+m.title)}</option>`).join('');$('pick').value=mantra.id;
+ $('gist').textContent=mantra.gist||'';$('edit').hidden=READY.some(m=>m.id===mantra.id);
+ $('full').innerHTML=mantra.lines.map((l,i)=>`<div class="ln"><button data-l="${i}" aria-label="Hear line ${i+1}">▶</button><div><div class="ws">${l.words.map((w,k)=>`<button data-l="${i}" data-w="${k}"><b>${esc(w.d)}</b><i>${esc(w.r)}</i><em>${esc(w.m)}</em></button>`).join('')}</div>${l.tip?`<p class="tip">${esc(l.tip)}</p>`:''}</div></div>`).join('');
+ const T=[11,21,27,54,108,216,324,540,1080];$('target').innerHTML=T.map(t=>`<option value="${t}">${t} times${t%108?'':' ('+t/108+' mala)'}</option>`).join('');$('target').value=target();
+ phase('Ready');$('play').textContent=S.mode==='self'?'Mantra done':'Start';drawLine();drawCount();save()}
+function setMode(m){if(running)stop();S.mode=m;roundT=0;showNav();$('modes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${k===m}">${v[0]}</button>`).join('');$('modeinfo').textContent=MODES[m][1];$('stage').style.cursor=m==='self'?'pointer':'';if(mantra)choose(mantra.id)}
+const showRate=()=>$('rateo').textContent=(S.rate<.7?'Very slow':S.rate<.95?'Slow':S.rate<1.05?'Normal':'Fast')+' · '+S.rate.toFixed(2)+'×';
+
+/* ---- controls ---- */
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(m)setMode(m)};
+$('play').onclick=()=>running?stop():start();
+$('plus').onclick=()=>add(1);$('minus').onclick=()=>add(-1);
+$('stage').onclick=()=>S.mode==='self'&&add(1);
+$('pick').onchange=e=>{if(running)stop();choose(e.target.value)};
+$('rate').value=S.rate;$('rate').oninput=e=>{S.rate=+e.target.value;au.playbackRate=S.rate;roundT=0;showRate();save()};
+for(const k of['gap','bell']){$(k).value=S[k];$(k).onchange=e=>{S[k]=e.target.value;roundT=0;showNav();save()}}
+$('navon').onchange=e=>{S.nav=e.target.checked;showNav();save()};
+for(const k of['back','again','next'])$(k).onclick=()=>nav(k);
+$('target').onchange=e=>{const t=+e.target.value,m=S.mine.find(m=>m.id===mantra.id);if(m){m.target=t;m.ts=Date.now();save()}else{S.over[mantra.id]={target:t,ts:Date.now()};save()}mantra.target=t;drawCount()};
+$('full').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=+b.dataset.l,L=mantra.lines[l];b.dataset.w?once(L.words[b.dataset.w].d,[L.words[b.dataset.w]],l,+b.dataset.w):once(lineText(L),L.words,l)};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* ---- mantra editor ---- */
+let eid=null,info={},meta={};
+const parse=()=>$('txt').value.split(/\n+|[।॥|]+/).map(clean).filter(Boolean).map(l=>l.split(' '));
+function drawWords(){const seen=new Set;$('wds').innerHTML=parse().flat().filter(w=>!seen.has(w)&&seen.add(w)).map(w=>`<div class="wd"><b>${esc(w)}</b><input data-w="${esc(w)}" data-f="r" aria-label="${esc(w)} in Roman letters" value="${esc(info[w]?.r||roman(w))}"><input data-w="${esc(w)}" data-f="m" aria-label="meaning of ${esc(w)}" placeholder="Meaning" value="${esc(info[w]?.m||'')}"></div>`).join('')}
+$('wds').oninput=e=>{const{w,f}=e.target.dataset;(info[w]??={})[f]=e.target.value};
+$('txt').oninput=()=>{drawWords();draft()};
+const draft=()=>{if(!eid)try{localStorage.setItem(KEY+'-draft',$('txt').value)}catch{}};
+function openEd(m){if(running)stop();eid=m?.id||null;info={};meta={gist:m?.gist||'',tips:{}};$('emsg').textContent='';$('edt').textContent=m?'Edit mantra':'New mantra';$('who').value=m?.who||'';$('name').value=m?.title||'';$('del').hidden=!m;$('del').textContent='Delete mantra';
+ let t='';if(m){m.lines.forEach(l=>{meta.tips[lineText(l)]=l.tip;l.words.forEach(w=>info[w.d]={r:w.r,m:w.m})});t=m.lines.map(lineText).join('\n')}else try{t=localStorage.getItem(KEY+'-draft')||''}catch{}
+ $('txt').value=t;drawWords();$('ed').showModal()}
+$('new').onclick=()=>openEd();$('edit').onclick=()=>openEd(S.mine.find(m=>m.id===mantra.id));
+$('by2').onclick=()=>{const w=parse().flat(),o=[];for(let i=0;i<w.length;i+=2)o.push(w.slice(i,i+2).join(' '));if(w.length>2&&w.length%2){const l=o.pop();o[o.length-1]+=' '+l}$('txt').value=o.join('\n');drawWords();draft()};
+$('ef').onsubmit=e=>{e.preventDefault();const P=parse();if(!P.length){$('emsg').textContent='The mantra is empty.';return}
+ const old=S.mine.find(m=>m.id===eid),m={target:108,...old,id:eid||'u'+Date.now().toString(36),who:$('who').value.trim(),title:$('name').value.trim()||P[0].join(' '),gist:meta.gist||'',ts:Date.now(),lines:P.map(l=>({tip:meta.tips[l.join(' ')]||'',words:l.map(d=>({d,r:info[d]?.r||roman(d),m:info[d]?.m||''}))}))};
+ if(old)S.mine[S.mine.indexOf(old)]=m;else{S.mine.unshift(m);try{localStorage.removeItem(KEY+'-draft')}catch{}}save();$('ed').close();choose(m.id);if(!old)openVoice()};
+$('del').onclick=()=>{if($('del').textContent!=='Really delete?'){$('del').textContent='Really delete?';return}const m=S.mine.find(m=>m.id===eid);m.gone=true;m.ts=Date.now();save();$('ed').close();choose('mm')};
+
+/* ---- voice panel ---- */
+let recBuf=null,recorder=null,seg=null;
+const vm=t=>$('vmsg').textContent=t||'';
+function drawRecs(){$('recs').innerHTML=mantra.lines.map((l,i)=>{const t=lineText(l),has=clips.has(mantra.id+'|rec|'+t);return`<div class="rec"><b>${esc(t)}</b><button data-r="${i}">${has?'Record again':'Record'}</button>${has?`<button data-p="${i}" aria-label="Hear it">▶</button><button data-c="${i}" aria-label="Delete recording">Delete</button>`:''}</div>`}).join('')}
+function openVoice(){if(running)stop();vm('');$('mk').hidden=!recBuf;drawRecs();$('vo').showModal()}
+$('voice').onclick=openVoice;$('vo').onclose=()=>{try{recorder?.stop()}catch{}recBuf=null;seg?.end()};
+const setRec=(i,b,s,e)=>putClip(mantra.id+'|rec|'+lineText(mantra.lines[i]),wav(b,s,e));
+$('vf').onchange=async e=>{const f=e.target.files[0];if(!f)return;vm('Reading the file…');try{recBuf=await decode(await f.arrayBuffer())}catch{vm('This file did not open. Try MP3, WAV or M4A.');return}
+ /* longest quiet gaps become line breaks */
+ const ch=recBuf.getChannelData(0),sr=recBuf.sampleRate,h=Math.floor(sr*.03),E=[];for(let i=0;i+h<ch.length;i+=h){let z=0;for(let j=i;j<i+h;j+=4)z+=ch[j]**2;E.push(Math.sqrt(z/(h/4)))}
+ const th=E.reduce((a,b)=>Math.max(a,b),0)*.07;let a=E.findIndex(v=>v>th),z=E.length-1;while(z>0&&E[z]<=th)z--;const G=[];let g=0;for(let i=Math.max(a,0);i<=z;i++){if(E[i]<=th)g++;else{if(g>4)G.push([i-g,i]);g=0}}
+ const n=mantra.lines.length;$('mk').hidden=false;if(G.length<n-1){vm('No clear pauses between lines. Press “Split it myself while listening”.');return}
+ const cut=G.sort((p,q)=>q[1]-q[0]-p[1]+p[0]).slice(0,n-1).sort((p,q)=>p[0]-q[0]),T=[a*.03,...cut.map(c=>(c[0]+c[1])/2*.03),(z+2)*.03];mantra.lines.forEach((_,i)=>setRec(i,recBuf,Math.max(0,T[i]-(i?0:.1)),T[i+1]));drawRecs();vm('Split done. Check each line with ▶. If it is wrong, press “Split it myself while listening”.')};
+$('mk').onclick=()=>{if(seg){seg.mark();return}const src=ctx().createBufferSource(),b=recBuf,t0=ctx().currentTime+.05,T=[0],n=mantra.lines.length;ctx().resume();src.buffer=b;src.connect(ctx().destination);src.start(t0);
+ const label=()=>{$('mk').textContent='Line '+T.length+' finished';vm('Now: '+lineText(mantra.lines[T.length-1])+'. Press the button as soon as the line ends.')};
+ seg={mark(){T.push(ctx().currentTime-t0);if(T.length>n){T.forEach((t,i)=>i<n&&setRec(i,b,t,T[i+1]));this.end();drawRecs();vm('Done. Check with ▶.')}else label()},end(){seg=null;src.onended=null;try{src.stop()}catch{}$('mk').textContent='Split it myself while listening'}};
+ src.onended=()=>{if(seg){if(T.length===n)seg.mark();else{seg.end();vm('The recording ended before every line was marked. Try again.')}}};label()};
+$('recs').onclick=async e=>{const d=e.target.dataset;
+ if(d.p){const l=mantra.lines[d.p];once(lineText(l),l.words,+d.p)}
+ else if(d.c){putClip(mantra.id+'|rec|'+lineText(mantra.lines[d.c]));drawRecs()}
+ else if(d.r){if(recorder){recorder.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),r=recorder=new MediaRecorder(st),P=[];r.ondataavailable=x=>P.push(x.data);
+   r.onstop=async()=>{recorder=null;st.getTracks().forEach(t=>t.stop());try{const b=await decode(await new Blob(P,{type:r.mimeType}).arrayBuffer());setRec(+d.r,b,0,b.duration);vm('Recorded. It stays on this device only.')}catch{vm('The recording failed. Try again.')}drawRecs()};
+   r.start();e.target.textContent='Stop';e.target.className='hot';vm('Recording…')}catch{recorder=null;vm('No microphone access. Record with your phone\'s recorder and choose the file above.')}}};
+showRate();choose(S.cur);setMode(S.mode);loadReady();navigator.storage?.persist?.().catch(()=>{});
+/* the screen lock is dropped when the app is hidden: take it again */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running)navigator.wakeLock?.request('screen').then(l=>{if(running)lock=l;else l.release()}).catch(()=>{})});
+/* install help, only while opened as a web page */
+if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){$('inst').hidden=false;const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ $('insthow').textContent=ios?'Open this page in Safari, tap the Share button, then “Add to Home Screen”.':'Open this page in Chrome, open the ⋮ menu, then “Add to Home screen” or “Install app”.';
+ let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('instb').hidden=false});$('instb').onclick=()=>ask?.prompt();addEventListener('appinstalled',()=>$('inst').hidden=true)}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('off').textContent='Ready to use offline.').catch(()=>$('off').textContent='Offline mode could not be set up in this browser.');
+}
+</script>
+</body>
+</html>
