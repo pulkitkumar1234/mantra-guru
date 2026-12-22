@@ -9,7 +9,7 @@ Guided mantra chanting: a voice says each word or line, waits for you to repeat 
 
 ## Update
 
-Change the files, then raise `VERSION` in `sw.js`. Installed copies pick up the update the next time they are opened online, and show it on the opening after that.
+Change the files, then raise `VERSION` in `sw.js` and the version shown in `index.html`. Installed copies look for a new version whenever they are shown online. They reload by themselves, or show an Update now button during practice.
 
 Counts, added mantras and recordings stay on each device.
 

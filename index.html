@@ -59,6 +59,7 @@ header select{flex:1;max-width:420px;margin-left:auto;text-overflow:ellipsis}
 #nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#nav button{min-height:54px;padding:4px}
 .ck{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}#navon{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--hot);margin:0}
 .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+#upd{display:flex;gap:12px;align-items:center;justify-content:center;padding:8px 16px;font-weight:600}
 #side{display:grid;gap:14px;align-content:center}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--field);border-radius:14px;padding:4px}
 .seg button{background:none;padding:4px;border-radius:10px}
@@ -100,6 +101,7 @@ a{color:inherit}
 </style>
 </head>
 <body>
+<div id="upd" class="hot" role="status" hidden><span>A new version is ready.</span><button id="updb">Update now</button></div>
 <div class="in">
 <header><h1>Mantra Guru</h1><select id="pick" aria-label="Choose a mantra"></select><button id="new" class="hot">+ Add</button></header>
 <main id="top">
@@ -126,7 +128,7 @@ a{color:inherit}
 <label for="bell">Mala sound<select id="bell"><option value="1">Soft tick on every bead</option><option value="2">Bell only when a mala is complete</option><option value="0">Off</option></select></label>
 </div></section>
 <section id="inst" hidden><h2>Install on this device</h2><p id="insthow"></p><button id="instb" class="hot" style="margin-top:12px" hidden>Install app</button></section>
-<section><h2>Last 7 days</h2><div id="days"></div><p id="saved" class="tip"></p><p id="off" class="tip" role="status">Saving for offline use…</p></section>
+<section><h2>Last 7 days</h2><div id="days"></div><p id="saved" class="tip"></p><p id="off" class="tip" role="status">Saving for offline use…</p><p class="tip">Version 3</p></section>
 </div></div>
 
 <dialog id="ed"><form id="ef"><h2 id="edt">New mantra</h2>
@@ -396,7 +398,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running)n
 if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){$('inst').hidden=false;const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
  $('insthow').textContent=ios?'Open this page in Safari, tap the Share button, then “Add to Home Screen”.':'Open this page in Chrome, open the ⋮ menu, then “Add to Home screen” or “Install app”.';
  let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('instb').hidden=false});$('instb').onclick=()=>ask?.prompt();addEventListener('appinstalled',()=>$('inst').hidden=true)}
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('off').textContent='Ready to use offline.').catch(()=>$('off').textContent='Offline mode could not be set up in this browser.');
+/* updates: an installed app often comes back from the background without loading again, so look for a new version each time it is shown */
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;
+ $('updb').onclick=()=>location.reload();
+ sw.addEventListener('controllerchange',()=>{if(!had)return;if(running||ui||document.querySelector('dialog[open]'))$('upd').hidden=false;else location.reload()});
+ sw.register('sw.js').then(reg=>{const look=()=>document.hidden||reg.update().catch(()=>{});document.addEventListener('visibilitychange',look);setInterval(look,36e5);return sw.ready}).then(()=>$('off').textContent='Ready to use offline.').catch(()=>$('off').textContent='Offline mode could not be set up in this browser.')}
+
 }
 </script>
 </body>
